@@ -1,0 +1,14 @@
+{
+  "title": "Токен аутентификации",
+  "sectionTitle": "Токен аутентификации",
+  "shortDescription": "Получение токена аутентификации",
+  "metaDescription": "Получение токена аутентификации",
+  "weight": 1,
+  "uuid": "",
+  "build": {
+    "for": [
+      "public",
+      "private"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Trove",
+  "shortDescription": "Управляемые базы данных",
+  "metaDescription": "Управляемые базы данных",
+  "sectionTitle": "Trove",
+  "icon": "",
+  "isBeta": false,
+  "uuid": "",
+  "build": {
+    "for": [
+      "public",
+      "private"
+    ]
+  }
+}

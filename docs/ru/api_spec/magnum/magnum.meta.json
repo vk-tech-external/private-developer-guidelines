@@ -1,0 +1,15 @@
+{
+  "title": "Magnum",
+  "shortDescription": "Оркестрация контейнеров",
+  "metaDescription": "Оркестрация контейнеров",
+  "sectionTitle": "Magnum",
+  "icon": "",
+  "isBeta": false,
+  "uuid": "",
+  "build": {
+    "for": [
+      "public",
+      "private"
+    ]
+  }
+}

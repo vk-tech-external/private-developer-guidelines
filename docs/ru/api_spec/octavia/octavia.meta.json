@@ -1,0 +1,15 @@
+{
+  "title": "Octavia",
+  "shortDescription": "Балансировщики нагрузки",
+  "metaDescription": "Балансировщики нагрузки",
+  "sectionTitle": "Octavia",
+  "icon": "",
+  "isBeta": false,
+  "uuid": "",
+  "build": {
+    "for": [
+      "public",
+      "private"
+    ]
+  }
+}

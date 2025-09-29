@@ -1,0 +1,15 @@
+{
+  "title": "Neutron",
+  "shortDescription": "Сети",
+  "metaDescription": "Сети",
+  "sectionTitle": "Neutron",
+  "icon": "",
+  "isBeta": false,
+  "uuid": "",
+  "build": {
+    "for": [
+      "public",
+      "private"
+    ]
+  }
+}

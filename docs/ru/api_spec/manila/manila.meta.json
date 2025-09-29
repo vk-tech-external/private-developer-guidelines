@@ -1,0 +1,15 @@
+{
+  "title": "Manila",
+  "shortDescription": "Файловые хранилища",
+  "metaDescription": "Файловые хранилища",
+  "sectionTitle": "Manila",
+  "icon": "",
+  "isBeta": false,
+  "uuid": "",
+  "build": {
+    "for": [
+      "public",
+      "private"
+    ]
+  }
+}

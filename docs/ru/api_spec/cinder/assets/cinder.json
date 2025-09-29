@@ -1,0 +1,1331 @@
+{
+    "openapi": "3.0.2",
+    "info": {
+        "version": "4.1.0",
+        "title": "cinder",
+        "description": "Понятие «Диск» в Платформе является аналогом физического носителя информации, такого как HDD или SSD.\n\nДиск (Volume) — сетевое блочное устройство, которое обеспечивает хранилище данных для инстансов. Все диски в Платформе являются сетевыми и защищены репликацией данных, обеспечивающей надёжность хранения и отказоустойчивость"
+    },
+    "securityDefinitions": {
+        "keystone": {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-Auth-Token"
+        }
+    },
+    "security": [
+        {
+            "keystone": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "volumes-v3-volumes-actions",
+            "description": "Управление дисками"
+        },
+        {
+            "name": "volumes-v3-volumes",
+            "description": "Действия с дисками"
+        },
+        {
+            "name": "volumes-v3-versions",
+            "description": "Информация о версии API"
+        }
+    ],
+    "paths": {
+        "/v3/{project_id}/volumes/{volume_id}/action": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "properties": {
+                                            "os-extend": {
+                                                "type": "object",
+                                                "description": "Расширение диска"
+                                            },
+                                            "new_size": {
+                                                "type": "integer",
+                                                "description": "Новый размер диска в ГБ. Некоторым серверным частям дисков требуется, чтобы хранилище было в кратном\nзначении, а не в инкрементном. Например, для серверной части EMC ScaleIO\nтребуется хранилище размером 8 ГБ. Существует ограничение,\nчто запрос на увеличение размера диска для этих серверов будет\nокругляться до ближайшего кратного, но фактический физический размер\nхранилища не будет отражаться в API в параметре, отвечающего за размер диска. Например,\nзапрос на увеличение размера диска с поддержкой ScaleIO с 8 ГБ\nдо 9 ГБ фактически приведёт к созданию 16 ГБ физического хранилища, но только 9 ГБ будут отображены в API и учтены при использовании квоты"
+                                            },
+                                            "project_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор проекта в Private Cloud"
+                                            },
+                                            "volume_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор диска"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "properties": {
+                                            "status": {
+                                                "type": "string",
+                                                "description": "Состояние диска"
+                                            },
+                                            "migration_status": {
+                                                "type": "string",
+                                                "description": "Статус миграции"
+                                            },
+                                            "os-reset_status": {
+                                                "type": "object",
+                                                "description": "Действие ``os-reset_status``. Сбрасывает статус диска"
+                                            },
+                                            "attach_status": {
+                                                "type": "string",
+                                                "description": "Статус подключения диска"
+                                            },
+                                            "project_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор проекта в Private Cloud"
+                                            },
+                                            "volume_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор диска"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "properties": {
+                                            "os-set_image_metadata": {
+                                                "type": "object",
+                                                "description": "Устанавливает метаданные снимка"
+                                            },
+                                            "metadata": {
+                                                "type": "object",
+                                                "description": "Одна или несколько пар «ключ-значение» метаданных для снимка"
+                                            },
+                                            "project_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор проекта в Private Cloud"
+                                            },
+                                            "volume_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор диска"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "properties": {
+                                            "os-unset_image_metadata": {
+                                                "type": "object",
+                                                "description": "Удаляет пары «ключ-значение» из метаданных диска"
+                                            },
+                                            "key": {
+                                                "type": "string",
+                                                "description": "Имя ключа метаданных, которые требуется удалить"
+                                            },
+                                            "project_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор проекта в Private Cloud"
+                                            },
+                                            "volume_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор диска"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "properties": {
+                                            "instance_uuid": {
+                                                "type": "string",
+                                                "description": "Идентификатор присоединяемого инстанса"
+                                            },
+                                            "mountpoint": {
+                                                "type": "string",
+                                                "description": "Точка монтирования присоединения"
+                                            },
+                                            "host_name": {
+                                                "type": "string",
+                                                "description": "Имя подключаемого хоста"
+                                            },
+                                            "os-attach": {
+                                                "type": "object",
+                                                "description": "Действие ``os-attach``. Подключает диск"
+                                            },
+                                            "project_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор проекта в Private Cloud"
+                                            },
+                                            "volume_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор диска"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "properties": {
+                                            "os-unmanage": {
+                                                "type": "object",
+                                                "description": "Действие ``os-unmanage``. Удаляет\nуказанный диск из управления Cinder"
+                                            },
+                                            "project_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор проекта в Private Cloud"
+                                            },
+                                            "volume_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор диска"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "properties": {
+                                            "connector": {
+                                                "type": "object",
+                                                "description": "Объект ``connector``. Соединение диска"
+                                            },
+                                            "attachment_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор интерфейса"
+                                            },
+                                            "os-force_detach": {
+                                                "type": "object",
+                                                "description": "Действие ``os-force_detach``. Отвязывает диск от ВМ в force-режиме"
+                                            },
+                                            "project_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор проекта в Private Cloud"
+                                            },
+                                            "volume_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор диска"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "ОК"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "volume_id",
+                        "in": "path",
+                        "description": "Идентификатор диска",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "volumes-v3-volumes-actions"
+                ]
+            }
+        },
+        "/v3/{project_id}/volumes/detail": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор проекта в Private Cloud",
+                        "required": false
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Список ключей сортировки и необязательных\nзначений сортировки в форме «ключ:значение», разделённых запятыми. Допустимым\nзначением является ``asc`` по возрастанию или ``desc`` по убыванию",
+                        "required": false
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Запрашивает размер страницы элементов. Возвращает количество\nэлементов до предельного значения. Используйте параметр ``limit``, чтобы сделать\nпервоначальный ограниченный запрос, и идентификатор последнего просмотренного элемента\nиз ответа как значение параметра ``marker`` в последующем ограниченном запросе",
+                        "required": false
+                    },
+                    {
+                        "name": "marker",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор последнего просмотренного элемента. Используйте параметр ``limit``\n, чтобы сделать первоначальный ограниченный запрос, и идентификатор\nпоследнего просмотренного элемента из ответа как значение параметра ``marker`` в последующем ограниченном запросе",
+                         "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "migration_status": {
+                                                    "type": "string",
+                                                    "description": "Статус дисковой миграции"
+                                                },
+                                                "attachments": {
+                                                    "type": "object",
+                                                    "description": "Информация о вложении инстанса. Если диск\nподключён к инстансу сервера, список вложений включает\nидентификатор подключенного сервера, идентификатор вложения, имя\nподключенного хоста, идентификатор диска, устройство и\nидентификатор устройства. Иначе список будет пустым"
+                                                },
+                                                "links": {
+                                                    "type": "object",
+                                                    "description": "Ссылки для переноса диска"
+                                                },
+                                                "availability_zone": {
+                                                    "type": "string",
+                                                    "description": "Имя зоны доступности"
+                                                },
+                                                "os-vol-host-attr:host": {
+                                                    "type": "string",
+                                                    "description": "Текущий сервер диска"
+                                                },
+                                                "encrypted": {
+                                                    "type": "boolean",
+                                                    "description": "Если значение ``true``, диск зашифрован"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "description": "Отметка даты и времени при обновлении общей сети.\n\nФормат отметки даты и времени — `ISO 8601 https://ru.wikipedia.org/wiki/ISO_8601`:\n\nCCYY-MM-DDThh :mm:sshh:mm\n\nЗначение ``hh:mm``, если оно включено, возвращает часовой пояс как\nсмещение от UTC.\n\nПример: ``2015-08-27T09:49:58-05:00``.\n\nЕсли метка даты и времени ``updated_at`` не установлена, его значение равно\n``null``"
+                                                },
+                                                "os-volume-replication:extended_status": {
+                                                    "type": "string",
+                                                    "description": "Состояние репликации диска, управляемое\nдрайвером внутреннего хранилища"
+                                                },
+                                                "replication_status": {
+                                                    "type": "string",
+                                                    "description": "Состояние репликации диска"
+                                                },
+                                                "snapshot_id": {
+                                                    "type": "string",
+                                                    "description": "Чтобы создать диск из существующего снимка,\nукажите идентификатор снимка диска. Диск создается\nв той же зоне доступности и имеет тот же размер, что и снимок"
+                                                },
+                                                "id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор передачи диска"
+                                                },
+                                                "size": {
+                                                    "type": "integer",
+                                                    "description": "Размер диска в ГБ"
+                                                },
+                                                "user_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор пользователя"
+                                                },
+                                                "os-vol-tenant-attr:tenant_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор клиента, которому принадлежит диск"
+                                                },
+                                                "os-vol-mig-status-attr:migstat": {
+                                                    "type": "string",
+                                                    "description": "Статус миграции этого диска ``None`` означает,\nчто миграция в данный момент не выполняется"
+                                                },
+                                                "metadata": {
+                                                    "type": "object",
+                                                    "description": "Одна или несколько пар «ключ-значение» метаданных для снимка"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "description": "Состояние диска"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "description": "Описание резервной копии или значение ``null``"
+                                                },
+                                                "multiattach": {
+                                                    "type": "boolean",
+                                                    "description": "Чтобы разрешить диску подключаться к более чем одному серверу, установите значение ``true``. По умолчанию — ``false``"
+                                                },
+                                                "source_volid": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор исходного диска. API создает\nновый диск того же размера, что и исходный диск"
+                                                },
+                                                "consistencygroup_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор группы согласованности"
+                                                },
+                                                "os-vol-mig-status-attr:name_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор диска, на котором основано имя диска на бэкенде"
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "description": "Имя передачи диска"
+                                                },
+                                                "bootable": {
+                                                    "type": "string",
+                                                    "description": "Включает или отключает атрибут загрузки. Загрузите инстанс с загрузочного диска"
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "description": "Отметка даты и времени при обновлении общей сети.\n\nФормат отметки даты и времени — `ISO 8601 https://ru.wikipedia.org/wiki/ISO_8601`:\n\nCCYY-MM-DDThh :mm:sshh:mm\n\nЗначение ``hh:mm``, если оно включено, возвращает часовой пояс как\nсмещение от UTC.\n\nПример: ``2015-08-27T09:49:58-05:00``"
+                                                },
+                                                "os-volume-replication:driver_data": {
+                                                    "type": "string",
+                                                    "description": "Имя драйвера репликации диска"
+                                                },
+                                                "volumes": {
+                                                    "type": "object",
+                                                    "description": "Список дисков"
+                                                },
+                                                "volume_type": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор типа диска, к которому будет обращаться проект"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            }
+        },
+        "/v3/{project_id}/volumes": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "properties": {
+                                            "size": {
+                                                "type": "integer",
+                                                "description": "Размер диска в ГБ"
+                                            },
+                                            "description": {
+                                                "type": "string",
+                                                "description": "Описание резервной копии или значение ``null``"
+                                            },
+                                            "imageRef": {
+                                                "type": "string",
+                                                "description": "Идентификатор образа для создания загрузочного диска"
+                                            },
+                                            "multiattach": {
+                                                "type": "boolean",
+                                                "description": "Чтобы разрешить диску подключаться к более чем одному серверу, установите значение ``true``. По умолчанию — ``false``"
+                                            },
+                                            "availability_zone": {
+                                                "type": "string",
+                                                "description": "Имя зоны доступности"
+                                            },
+                                            "source_volid": {
+                                                "type": "string",
+                                                "description": "Идентификатор исходного диска. API создает\nновый диск того же размера, что и исходный диск"
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "description": "Имя передачи диска"
+                                            },
+                                            "volume": {
+                                                "type": "object",
+                                                "description": "Диск"
+                                            },
+                                            "consistencygroup_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор группы согласованности"
+                                            },
+                                            "volume_type": {
+                                                "type": "string",
+                                                "description": "Идентификатор типа диска, к которому будет обращаться проект"
+                                            },
+                                            "snapshot_id": {
+                                                "type": "string",
+                                                "description": "Чтобы создать диск из существующего снимка,\nукажите идентификатор снимка диска. Диск создается\nв той же зоне доступности и имеет тот же размер, что и снимок"
+                                            },
+                                            "OS-SCH-HNT:scheduler_hints": {
+                                                "type": "object",
+                                                "description": "Словарь данных для отправки в планировщик"
+                                            },
+                                            "source_replica": {
+                                                "type": "string",
+                                                "description": "Идентификатор основного диска для клонирования"
+                                            },
+                                            "metadata": {
+                                                "type": "object",
+                                                "description": "Одна или несколько пар «ключ-значение» метаданных для снимка"
+                                            },
+                                            "project_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор проекта в Private Cloud"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "migration_status": {
+                                                    "type": "string",
+                                                    "description": "Статус дисковой миграции"
+                                                },
+                                                "attachments": {
+                                                    "type": "object",
+                                                    "description": "ИИнформация о вложении инстанса. Если диск\nподключён к инстансу сервера, список вложений включает\nидентификатор подключенного сервера, идентификатор вложения, имя\nподключенного хоста, идентификатор диска, устройство и\nидентификатор устройства. Иначе список будет пустым"
+                                                },
+                                                "links": {
+                                                    "type": "object",
+                                                    "description": "Ссылки для переноса диска"
+                                                },
+                                                "availability_zone": {
+                                                    "type": "string",
+                                                    "description": "Имя зоны доступности"
+                                                },
+                                                "encrypted": {
+                                                    "type": "boolean",
+                                                    "description": "Если значение ``true``, диск зашифрован"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "description": "Отметка даты и времени при обновлении общей сети.\n\nФормат отметки даты и времени — `ISO 8601 https://ru.wikipedia.org/wiki/ISO_8601`:\n\nCCYY-MM-DDThh :mm:sshh:mm\n\nЗначение ``hh:mm``, если оно включено, возвращает часовой пояс как\nсмещение от UTC.\n\nПример: ``2015-08-27T09:49:58-05:00``. В предыдущем примере значение смещения равно ``-05:00``.\n\nЕсли метка даты и времени ``updated_at`` не установлена, его значение равно ``null``"
+                                                },
+                                                "replication_status": {
+                                                    "type": "string",
+                                                    "description": "Состояние репликации диска"
+                                                },
+                                                "snapshot_id": {
+                                                    "type": "string",
+                                                    "description": "Чтобы создать диск из существующего снимка,\nукажите идентификатор снимка диска. Диск создается\nв той же зоне доступности и имеет тот же размер, что и снимок"
+                                                },
+                                                "id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор передачи диска"
+                                                },
+                                                "size": {
+                                                    "type": "integer",
+                                                    "description": "Размер диска в ГБ"
+                                                },
+                                                "user_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор пользователя"
+                                                },
+                                                "metadata": {
+                                                    "type": "object",
+                                                    "description": "Одна или несколько пар «ключ-значение» метаданных для снимка"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "description": "Состояние диска"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "description": "Описание резервной копии или значение ``null``"
+                                                },
+                                                "multiattach": {
+                                                    "type": "boolean",
+                                                    "description": "Чтобы разрешить диску подключаться к более чем одному серверу, установите значение ``true``. По умолчанию — ``false``"
+                                                },
+                                                "source_volid": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор исходного диска. API создает\nновый диск того же размера, что и исходный диск"
+                                                },
+                                                "volume": {
+                                                    "type": "object",
+                                                    "description": "Диск"
+                                                },
+                                                "consistencygroup_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор группы согласованности"
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "description": "Имя передачи диска"
+                                                },
+                                                "bootable": {
+                                                    "type": "string",
+                                                    "description": "Включает или отключает атрибут загрузки инстанса с загрузочного диска"
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "description": "Отметка даты и времени при обновлении общей сети.\n\nФормат отметки даты и времени — `ISO 8601 https://ru.wikipedia.org/wiki/ISO_8601`:\n\nCCYY-MM-DDThh :mm:sshh:mm\n\nЗначение ``hh:mm``, если оно включено, возвращает часовой пояс как\nсмещение от UTC.\n\nПример: ``2015-08-27T09:49:58-05:00``"
+                                                },
+                                                "volume_type": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор типа диска, к которому будет обращаться проект"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "ОК"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "description": "Идентификатор проекта в Private Cloud",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор проекта в Private Cloud",
+                        "required": false
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Список ключей сортировки и необязательных\nзначений сортировки в форме «ключ:значение», разделённых запятыми. Допустимым\nзначением является ``asc`` по возрастанию или ``desc`` по убыванию",
+                        "required": false
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Запрашивает размер страницы элементов. Возвращает количество\nэлементов до предельного значения. Используйте параметр ``limit``, чтобы сделать\nпервоначальный ограниченный запрос и использовать идентификатор последнего просмотренного элемента\nиз ответа как значение параметра ``marker`` в\nпоследующем ограниченном запросе",
+                        "required": false
+                    },
+                    {
+                        "name": "marker",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор последнего просмотренного элемента. Используйте параметр ``limit``\n, чтобы сделать первоначальный ограниченный запрос, и используйте идентификатор\nпоследнего просмотренного элемента из ответа как значение параметра ``marker`` в последующем ограниченном запросе",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "volumes": {
+                                                    "type": "object",
+                                                    "description": "Список дисков"
+                                                },
+                                                "id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор передачи диска"
+                                                },
+                                                "links": {
+                                                    "type": "object",
+                                                    "description": "Ссылки для переноса диска"
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "description": "Имя передачи диска"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            }
+        },
+        "/v3/{project_id}/volumes/{volume_id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор проекта в Private Cloud",
+                        "required": false
+                    },
+                    {
+                        "name": "volume_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор диска",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "migration_status": {
+                                                    "type": "string",
+                                                    "description": "Статус дисковой миграции"
+                                                },
+                                                "attachments": {
+                                                    "type": "object",
+                                                    "description": "Информация о вложении инстанса. Если диск\nподключён к инстансу сервера, список вложений включает\nидентификатор подключенного сервера, идентификатор вложения, имя\nподключенного хоста, идентификатор диска, устройство и\nидентификатор устройства. Иначе список будет пустым"
+                                                },
+                                                "links": {
+                                                    "type": "object",
+                                                    "description": "Ссылки для переноса диска"
+                                                },
+                                                "availability_zone": {
+                                                    "type": "string",
+                                                    "description": "Имя зоны доступности"
+                                                },
+                                                "os-vol-host-attr:host": {
+                                                    "type": "string",
+                                                    "description": "Текущий сервер диска"
+                                                },
+                                                "encrypted": {
+                                                    "type": "boolean",
+                                                    "description": "Если значение ``true``, диск зашифрован"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "description": "Отметка даты и времени при обновлении общей сети.\n\nФормат отметки даты и времени — `ISO 8601 https://ru.wikipedia.org/wiki/ISO_8601`:\n\nCCYY-MM-DDThh :mm:sshh:mm\n\nЗначение ``hh:mm``, если оно включено, возвращает часовой пояс как\nсмещение от UTC.\n\nПример: ``2015-08-27T09:49:58-05:00``. В предыдущем примере значение смещения равно ``-05:00``.\n\nЕсли метка даты и времени ``updated_at`` не установлена, его значение равно ``null``"
+                                                },
+                                                "os-volume-replication:extended_status": {
+                                                    "type": "string",
+                                                    "description": "Состояние репликации диска, управляемое\nдрайвером внутреннего хранилища"
+                                                },
+                                                "replication_status": {
+                                                    "type": "string",
+                                                    "description": "Состояние репликации диска"
+                                                },
+                                                "snapshot_id": {
+                                                    "type": "string",
+                                                    "description": "Чтобы создать диск из существующего снимка,\nукажите идентификатор снимка диска. Диск создается\nв той же зоне доступности и имеет тот же размер, что и снимок"
+                                                },
+                                                "id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор передачи диска"
+                                                },
+                                                "size": {
+                                                    "type": "integer",
+                                                    "description": "Размер диска в ГБ"
+                                                },
+                                                "user_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор пользователя"
+                                                },
+                                                "os-vol-tenant-attr:tenant_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор клиента, которому принадлежит диск"
+                                                },
+                                                "os-vol-mig-status-attr:migstat": {
+                                                    "type": "string",
+                                                    "description": "Статус миграции этого диска ``Нет`` означает,\nчто миграция в данный момент не выполняется"
+                                                },
+                                                "metadata": {
+                                                    "type": "object",
+                                                    "description": "Одна или несколько пар «ключ-значение» метаданных для снимка"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "description": "Состояние диска"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "description": "Описание резервной копии или значение ``null``"
+                                                },
+                                                "multiattach": {
+                                                    "type": "boolean",
+                                                    "description": "Чтобы разрешить диску подключаться к более чем одному серверу, установите значение ``true``. По умолчанию — ``false``"
+                                                },
+                                                "source_volid": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор исходного диска. API создает\nновый диск того же размера, что и исходный диск"
+                                                },
+                                                "volume": {
+                                                    "type": "object",
+                                                    "description": "Диск"
+                                                },
+                                                "consistencygroup_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор группы согласованности"
+                                                },
+                                                "os-vol-mig-status-attr:name_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор диска, на котором основано имя диска на бэкенде"
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "description": "Имя передачи диска"
+                                                },
+                                                "bootable": {
+                                                    "type": "string",
+                                                    "description": "Включает или отключает атрибут загрузки инстанса с загрузочного диска"
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "description": "Отметка даты и времени при обновлении общей сети.\n\nФормат отметки даты и времени — `ISO 8601 https://ru.wikipedia.org/wiki/ISO_8601`:\n\nCCYY-MM-DDThh :mm:sshh:mm\n\nЗначение ``hh:mm``, если оно включено, возвращает часовой пояс как\nсмещение от UTC.\n\nПример: ``2015-08-27T09:49:58-05:00``"
+                                                },
+                                                "os-volume-replication:driver_data": {
+                                                    "type": "string",
+                                                    "description": "Имя драйвера репликации диска"
+                                                },
+                                                "volume_type": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор типа диска, к которому будет обращаться проект"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "name": "volume",
+                        "in": "query",
+                        "schema": {
+                            "type": "object"
+                        },
+                        "description": "Диск",
+                        "required": true
+                    },
+                    {
+                        "name": "description",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Описание резервной копии или значение ``null``",
+                        "required": true
+                    },
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Имя передачи диска",
+                        "required": true
+                    },
+                    {
+                        "name": "metadata",
+                        "in": "query",
+                        "schema": {
+                            "type": "object"
+                        },
+                        "description": "Одна или несколько пар «ключ-значение» метаданных для снимка",
+                        "required": true
+                    },
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор проекта в Private Cloud",
+                        "required": false
+                    },
+                    {
+                        "name": "volume_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор диска",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "migration_status": {
+                                                    "type": "string",
+                                                    "description": "Статус дисковой миграции"
+                                                },
+                                                "attachments": {
+                                                    "type": "object",
+                                                    "description": "Информация о вложении инстанса. Если диск\nподключён к инстансу сервера, список вложений включает\nидентификатор подключенного сервера, идентификатор вложения, имя\nподключенного хоста, идентификатор диска, устройство и\nидентификатор устройства. Иначе список будет пустым"
+                                                },
+                                                "links": {
+                                                    "type": "object",
+                                                    "description": "Ссылки для переноса диска"
+                                                },
+                                                "availability_zone": {
+                                                    "type": "string",
+                                                    "description": "Имя зоны доступности"
+                                                },
+                                                "encrypted": {
+                                                    "type": "boolean",
+                                                    "description": "Если значение ``true``, диск зашифрован"
+                                                },
+                                                "updated_at": {
+                                                    "type": "string",
+                                                    "description": "Отметка даты и времени при обновлении общей сети.\n\nФормат отметки даты и времени — `ISO 8601 https://ru.wikipedia.org/wiki/ISO_8601`:\n\nCCYY-MM-DDThh :mm:sshh:mm\n\nЗначение ``hh:mm``, если оно включено, возвращает часовой пояс как\nсмещение от UTC.\n\nПример: ``2015-08-27T09:49:58-05:00``. В предыдущем примере значение смещения равно ``-05:00``.\n\nЕсли метка даты и времени ``updated_at`` не установлена, его значение равно\n``null``"
+                                                },
+                                                "replication_status": {
+                                                    "type": "string",
+                                                    "description": "Состояние репликации диска"
+                                                },
+                                                "snapshot_id": {
+                                                    "type": "string",
+                                                    "description": "Чтобы создать диск из существующего снимка,\nукажите идентификатор снимка диска. Диск создается\nв той же зоне доступности и имеет тот же размер, что и снимок"
+                                                },
+                                                "id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор передачи диска"
+                                                },
+                                                "size": {
+                                                    "type": "integer",
+                                                    "description": "Размер диска в ГБ"
+                                                },
+                                                "user_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор пользователя"
+                                                },
+                                                "metadata": {
+                                                    "type": "object",
+                                                    "description": "Одна или несколько пар «ключ-значение» метаданных для снимка"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "description": "Состояние диска"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "description": "Описание резервной копии или значение ``null``"
+                                                },
+                                                "multiattach": {
+                                                    "type": "boolean",
+                                                    "description": "Чтобы разрешить диску подключаться к более чем одному серверу, установите значение ``true``. По умолчанию — ``false``"
+                                                },
+                                                "source_volid": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор исходного диска. API создает\nновый диск того же размера, что и исходный диск"
+                                                },
+                                                "volume": {
+                                                    "type": "object",
+                                                    "description": "Диск"
+                                                },
+                                                "consistencygroup_id": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор группы согласованности"
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "description": "Имя передачи диска"
+                                                },
+                                                "bootable": {
+                                                    "type": "string",
+                                                    "description": "Включает или отключает атрибут загрузки инстанса с загрузочного диска"
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "description": "Отметка даты и времени при обновлении общей сети.\n\nФормат отметки даты и времени — `ISO 8601 https://ru.wikipedia.org/wiki/ISO_8601`:\n\nCCYY-MM-DDThh :mm:sshh:mm\n\nЗначение ``hh:mm``, если оно включено, возвращает часовой пояс как\nсмещение от UTC.\n\nПример: ``2015-08-27T09:49:58-05:00``"
+                                                },
+                                                "volume_type": {
+                                                    "type": "string",
+                                                    "description": "Идентификатор типа диска, к которому будет обращаться проект"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            },
+            "delete": {
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор проекта в Private Cloud",
+                        "required": false
+                    },
+                    {
+                        "name": "volume_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор диска",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "ОК"
+                    }
+                },
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            }
+        },
+        "/v3/{project_id}/volumes/{volume_id}/metadata": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "properties": {
+                                            "metadata": {
+                                                "type": "object",
+                                                "description": "Одна или несколько пар метаданных «ключ-значение», связанных с диском"
+                                            },
+                                            "project_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор проекта в Private Cloud"
+                                            },
+                                            "volume_id": {
+                                                "type": "string",
+                                                "description": "Идентификатор диска"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "metadata": {
+                                                    "type": "object",
+                                                    "description": "Одна или несколько пар метаданных «ключ-значение», связанных с диском"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "ОК"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "volume_id",
+                        "in": "path",
+                        "description": "Идентификатор диска",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор проекта в Private Cloud",
+                        "required": false
+                    },
+                    {
+                        "name": "volume_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор диска",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "metadata": {
+                                                    "type": "object",
+                                                    "description": "Одна или несколько пар метаданных «ключ-значение», связанных с диском"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "name": "metadata",
+                        "in": "query",
+                        "schema": {
+                            "type": "object"
+                        },
+                        "description": "Одна или несколько пар метаданных «ключ-значение», связанных с диском",
+                        "required": true
+                    },
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор проекта в Private Cloud",
+                        "required": false
+                    },
+                    {
+                        "name": "volume_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор диска",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "metadata": {
+                                                    "type": "object",
+                                                    "description": "Одна или несколько пар метаданных «ключ-значение», связанных с диском"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            }
+        },
+        "/v3/{project_id}/volumes/summary": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор проекта в Private Cloud",
+                        "required": false
+                    },
+                    {
+                        "name": "all_tenants",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Показывает подробную информацию обо всех проектах",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "volume-summary": {
+                                                    "type": "object",
+                                                    "description": "Содержимое диска"
+                                                },
+                                                "total_size": {
+                                                    "type": "integer",
+                                                    "description": "Общий размер дисков в ГБ"
+                                                },
+                                                "total_count": {
+                                                    "type": "integer",
+                                                    "description": "Общее количество дисков"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "volumes-v3-volumes"
+                ]
+            }
+        },
+        "/": {
+            "get": {
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "300": {
+                        "description": "Сервер имеет несколько вариантов ответа"
+                    }
+                },
+                "tags": [
+                    "volumes-v3-versions"
+                ]
+            }
+        },
+        "/v3": {
+            "get": {
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "location": {
+                                                    "type": "string",
+                                                    "description": "Полный URL-адрес службы или сервера"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "203": {
+                        "description": "ОК"
+                    }
+                },
+                "tags": [
+                    "volumes-v3-versions"
+                ]
+            }
+        }
+    }
+}

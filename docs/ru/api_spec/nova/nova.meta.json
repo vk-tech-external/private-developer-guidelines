@@ -1,0 +1,15 @@
+{
+  "title": "Nova",
+  "shortDescription": "Вычислительные ресурсы",
+  "metaDescription": "Вычислительные ресурсы",
+  "sectionTitle": "Nova",
+  "icon": "",
+  "isBeta": false,
+  "uuid": "",
+  "build": {
+    "for": [
+      "public",
+      "private"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Cinder",
+  "shortDescription": "Блочное хранение данных",
+  "metaDescription": "Блочное хранение данных",
+  "sectionTitle": "Cinder",
+  "icon": "",
+  "build": {
+    "for": [
+      "public",
+      "private"
+    ]
+  },
+  "isBeta": false,
+  "uuid": ""
+}

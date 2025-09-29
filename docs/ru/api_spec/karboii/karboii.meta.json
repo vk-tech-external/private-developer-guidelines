@@ -1,0 +1,15 @@
+{
+  "title": "Karboii",
+  "shortDescription": "Резервное копирование",
+  "metaDescription": "Резервное копирование",
+  "sectionTitle": "Karboii",
+  "icon": "",
+  "isBeta": false,
+  "uuid": "",
+  "build": {
+    "for": [
+      "public",
+      "private"
+    ]
+  }
+}

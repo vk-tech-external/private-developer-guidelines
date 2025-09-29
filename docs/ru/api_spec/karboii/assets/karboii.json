@@ -1,0 +1,2278 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Спецификация API для Karboii (резервные копии). Поддержка операций с резервными копиями для серверов Nova и Trove, томов Cinder",
+    "version": "4.1.0",
+    "title": "Karboii"
+  },
+  "securityDefinitions": {
+    "keystone": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-Auth-Token"
+    }
+  },
+  "security": [
+    {
+      "keystone": []
+    }
+  ],
+  "paths": {
+    "/{project_id}/plans": {
+      "post": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Создать план",
+        "operationId": "createPlan",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "plan",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/postPlanRequest"
+            },
+            "required": true,
+            "description": "Объект ``postPlanRequest`` в формате JSON"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/planResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации"
+          },
+          "403": {
+            "description": "Недостаточно прав"
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Получить список планов",
+        "operationId": "listPlans",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "type": "string",
+            "description": "Список ключей сортировки, разделённых запятыми"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "description": "Количество элементов на странице"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "type": "integer",
+            "description": "Количество элементов, которые необходимо пропустить"
+          },
+          {
+            "name": "scheduled",
+            "in": "query",
+            "type": "integer",
+            "description": "Показывать резервные копии, созданные вручную или автоматически. 0 — показывать резервные копии, созданные вручную"
+          },
+          {
+            "name": "checkpoints_stats_from",
+            "in": "query",
+            "type": "integer",
+            "description": "Начало периода сбора информации о контрольных точках плана в Unix Timestamp. Требуется для получения статистики"
+          },
+          {
+            "name": "checkpoints_stats_to",
+            "in": "query",
+            "type": "integer",
+            "description": "Конец периода сбора информации о контрольных точках плана в Unix Timestamp. Требуется для получения статистики"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/listPlanResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации"
+          },
+          "403": {
+            "description": "Недостаточно прав"
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/plans/{plan_id}": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Получить план",
+        "operationId": "getPlan",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "plan_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор плана"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/planResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос"
+          },
+          "401": {
+            "description": "Ошибка аутентификации"
+          },
+          "403": {
+            "description": "Недостаточно прав"
+          },
+          "404": {
+            "description": "Объект не найден",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Обновить план",
+        "operationId": "putPlan",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "plan_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор плана"
+          },
+          {
+            "name": "plan",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/putPlanRequest"
+            },
+            "description": "Объект ``putPlanRequest`` в формате JSON"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/planResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Объект не найден",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Удалить план",
+        "operationId": "deletePlan",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "plan_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор плана"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Объект не найден",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/triggers": {
+      "post": {
+        "tags": [
+          "triggers"
+        ],
+        "summary": "Создать триггер",
+        "operationId": "postTrigger",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "trigger",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/triggerRequest"
+            },
+            "required": true,
+            "description": "Объект ``triggerRequest`` в формате JSON"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/triggerResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Объект не найден",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "triggers"
+        ],
+        "summary": "Получить список триггеров",
+        "operationId": "listTriggers",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "type": "string",
+            "description": "Список ключей сортировки, разделённых запятыми"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "description": "Количество элементов на странице"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "type": "integer",
+            "description": "Количество элементов, которые необходимо пропустить"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/listTriggersResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/triggers/{trigger_id}": {
+      "get": {
+        "tags": [
+          "triggers"
+        ],
+        "summary": "Получить триггер",
+        "operationId": "getTrigger",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "trigger_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор триггера"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/triggerResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Объект не найден",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "triggers"
+        ],
+        "summary": "Обновить триггер",
+        "operationId": "putTrigger",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "trigger_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор триггера"
+          },
+          {
+            "name": "trigger",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/updateTriggerRequest"
+            },
+            "required": true,
+            "description": "Объект ``updateTriggerRequest`` имеет формат JSON"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/triggerResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Объект не найден",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/providers/{provider_id}/checkpoints": {
+      "post": {
+        "tags": [
+          "checkpoints"
+        ],
+        "summary": "Создать контрольную точку",
+        "operationId": "postCheckpoint",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "provider_id",
+            "in": "path",
+            "format": "uuid",
+            "type": "string",
+            "required": true,
+            "description": "Идентификатор провайдера. Nova: 37997f75-0637-4a69-bf7e-49ff2ff11fa5, Trove: 7ab9410c-edda-4623-a51a-1bb806666cb3, Sahara: e987c60b-5925-431c -a15b-6b8f87291c8c",
+            "enum": [
+              "37997f75-0637-4a69-bf7e-49ff2ff11fa5",
+              "7ab9410c-edda-4623-a51a-1bb806666cb3",
+              "e987c60b-5925-431c-a15b-6b8f87291c8c"
+            ]
+          },
+          {
+            "name": "checkpoint",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/checkpointRequestObject"
+            },
+            "required": true,
+            "description": "``checkpointRequestObject`` в формате JSON"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/checkpointResponseObject"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "checkpoints"
+        ],
+        "summary": "Получить список контрольных точек",
+        "operationId": "listCheckpoints",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "provider_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор провайдера. Nova: 37997f75-0637-4a69-bf7e-49ff2ff11fa5, Trove: 7ab9410c-edda-4623-a51a-1bb806666cb3, Sahara: e987c60b-5925-431c -a15b-6b8f87291c8c",
+            "enum": [
+              "37997f75-0637-4a69-bf7e-49ff2ff11fa5",
+              "7ab9410c-edda-4623-a51a-1bb806666cb3",
+              "e987c60b-5925-431c-a15b-6b8f87291c8c"
+            ]
+          },
+          {
+            "name": "plan_id",
+            "in": "query",
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор плана для фильтрации контрольных точек"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "type": "string",
+            "description": "Список ключей сортировки, разделённых запятыми"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "description": "Количество элементов на странице"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "type": "integer",
+            "description": "Количество элементов, которые необходимо пропустить"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/listCheckpointsResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/checkpoints": {
+      "get": {
+        "tags": [
+          "checkpoints"
+        ],
+        "summary": "Получить список контрольных точек, сгруппированных по идентификатору плана",
+        "operationId": "getCheckpointsGroupedByPlanID",
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "query",
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор плана",
+            "required": true
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/listCheckpointsGroupedByPlanIDResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/providers/{provider_id}/checkpoints/{checkpoint_id}": {
+      "get": {
+        "tags": [
+          "checkpoints"
+        ],
+        "summary": "Получить контрольную точку",
+        "operationId": "getCheckpoint",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "provider_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор провайдера. Nova: 37997f75-0637-4a69-bf7e-49ff2ff11fa5, Trove: 7ab9410c-edda-4623-a51a-1bb806666cb3, Sahara: e987c60b-5925-431c -a15b-6b8f87291c8c",
+            "enum": [
+              "37997f75-0637-4a69-bf7e-49ff2ff11fa5",
+              "7ab9410c-edda-4623-a51a-1bb806666cb3",
+              "e987c60b-5925-431c-a15b-6b8f87291c8c"
+            ]
+          },
+          {
+            "name": "checkpoint_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор контрольной точки"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/checkpointResponseObject"
+            }
+          },
+          "404": {
+            "description": "Объект не найден",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "checkpoints"
+        ],
+        "summary": "Удалить контрольную точку",
+        "operationId": "deleteCheckpoint",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "provider_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор провайдера. Nova: 37997f75-0637-4a69-bf7e-49ff2ff11fa5, Trove: 7ab9410c-edda-4623-a51a-1bb806666cb3, Sahara: e987c60b-5925-431c -a15b-6b8f87291c8c",
+            "enum": [
+              "37997f75-0637-4a69-bf7e-49ff2ff11fa5",
+              "7ab9410c-edda-4623-a51a-1bb806666cb3",
+              "e987c60b-5925-431c-a15b-6b8f87291c8c"
+            ]
+          },
+          {
+            "name": "checkpoint_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор контрольной точки"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Объект не найден",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/providers/{provider_id}/checkpoints/{checkpoint_id}/resource_metadata/{resource_id}": {
+      "get": {
+        "tags": [
+          "checkpoints"
+        ],
+        "summary": "Получить метаданные контрольной точки",
+        "operationId": "getCheckpointMeta",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "provider_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор провайдера. Nova: 37997f75-0637-4a69-bf7e-49ff2ff11fa5, Trove: 7ab9410c-edda-4623-a51a-1bb806666cb3, Sahara: e987c60b-5925-431c -a15b-6b8f87291c8c",
+            "enum": [
+              "37997f75-0637-4a69-bf7e-49ff2ff11fa5",
+              "7ab9410c-edda-4623-a51a-1bb806666cb3",
+              "e987c60b-5925-431c-a15b-6b8f87291c8c"
+            ]
+          },
+          {
+            "name": "checkpoint_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор контрольной точки"
+          },
+          {
+            "name": "resource_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор ресурса контрольной точки"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/checkpointMetadataObject"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/restores": {
+      "post": {
+        "tags": [
+          "restores"
+        ],
+        "summary": "Создать восстановление",
+        "operationId": "postRestore",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "restore",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/restoreApiObject"
+            },
+            "required": true,
+            "description": "``restoreApiObject`` в формате JSON"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/restoreApiObject"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "restores"
+        ],
+        "summary": "Получить список восстановлений",
+        "operationId": "listRestores",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "type": "string",
+            "description": "Список ключей сортировки, разделённых запятыми"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "description": "Количество элементов на странице"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "type": "integer",
+            "description": "Количество элементов, которые необходимо пропустить"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/listRestoreResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/restores/{restore_id}": {
+      "get": {
+        "tags": [
+          "restores"
+        ],
+        "summary": "Получить восстановление",
+        "operationId": "getRestore",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "restore_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор восстановления"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/restoreApiObject"
+            }
+          },
+          "404": {
+            "description": "Объект не найден",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "/{project_id}/providers": {
+      "get": {
+        "tags": [
+          "providers"
+        ],
+        "summary": "Получить список провайдеров",
+        "operationId": "listProviders",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/providerListResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос"
+          },
+          "401": {
+            "description": "Ошибка аутентификации"
+          },
+          "403": {
+            "description": "Недостаточно прав"
+          }
+        }
+      }
+    },
+    "/{project_id}/providers/{provider_id}": {
+      "get": {
+        "tags": [
+          "providers"
+        ],
+        "summary": "Получить информацию о провайдере",
+        "operationId": "getProvider",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+          },
+          {
+            "name": "provider_id",
+            "in": "path",
+            "type": "string",
+            "format": "uuid",
+            "required": true,
+            "description": "Идентификатор провайдера. Nova: 37997f75-0637-4a69-bf7e-49ff2ff11fa5, Trove: 7ab9410c-edda-4623-a51a-1bb806666cb3, Sahara: e987c60b-5925-431c -a15b-6b8f87291c8c",
+            "enum": [
+              "37997f75-0637-4a69-bf7e-49ff2ff11fa5",
+              "7ab9410c-edda-4623-a51a-1bb806666cb3",
+              "e987c60b-5925-431c-a15b-6b8f87291c8c"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/providerResponse"
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Ошибка аутентификации"
+          },
+          "403": {
+            "description": "Недостаточно прав"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "resources": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Идентификатор ресурса"
+        },
+        "type": {
+          "type": "string",
+          "description": "Тип ресурса",
+          "enum": [
+            "OS::Nova::Server",
+            "OS::Cinder::Volume",
+            "OS::Trove::Instance",
+            "OS::Trove::Cluster",
+            "OS::Sahara::Cluster"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "Имя ресурса. По умолчанию — имя экземпляра. Если ресурс был восстановлен из резервной копии, к имени добавляется ``_restored``"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name"
+      ]
+    },
+    "checkpointResources": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Идентификатор ресурса контрольной точки"
+        },
+        "original_id": {
+          "type": "string",
+          "description": "Идентификатор исходного объекта (ВМ, БД, кластера БД или диска)"
+        },
+        "external_id": {
+          "type": "string",
+          "description": "Идентификатор резервной копии в сервисе Cinder"
+        },
+        "type": {
+          "type": "string",
+          "description": "Тип ресурса контрольной точки",
+          "enum": [
+            "OS::Nova::Server",
+            "OS::Cinder::Volume",
+            "OS::Trove::Instance",
+            "OS::Trove::Cluster",
+            "OS::Sahara::Cluster"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "description": "Состояние ресурса контрольной точки: ``available``, ``protecting``, ``deleting``, ``deleted``, ``error``, ``error-deleting``, ``error-stopped``"
+        },
+        "parent_id": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "Только для Nova: идентификатор ресурса виртуальной машины в томе(ах)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Имя ресурса контрольной точки"
+        }
+      },
+      "required": [
+        "name",
+        "original_id",
+        "type",
+        "id"
+      ]
+    },
+    "planParameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "description": "DEPRECATED. Оставлена ​​поддержка типов для старых версий Karbor в Private Cloud"
+    },
+    "planStatusObject": {
+      "type": "string",
+      "enum": [
+        "running",
+        "suspended",
+        "deleted"
+      ]
+    },
+    "shortPlanObject": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/planStatusObject"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "full_day": {
+          "type": "integer",
+          "x-nullable": true,
+          "maximum": 6,
+          "minimum": 0,
+          "description": "``NULL`` — план полного резервного копирования, ``0-6`` — план инкрементального резервного копирования, число представляет день недели полного резервного копирования"
+        },
+        "retention_type": {
+          "$ref": "#/definitions/retentionType"
+        },
+        "gfs": {
+          "$ref": "#/definitions/gfsRequest"
+        },
+        "resources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 150,
+          "items": {
+            "$ref": "#/definitions/resources"
+          }
+        }
+      }
+    },
+    "planObject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Идентификатор плана"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+        },
+        "name": {
+          "type": "string",
+          "description": "Название плана"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/resources"
+          }
+        },
+        "provider_id": {
+          "type": "string",
+          "description": "Идентификатор провайдера. Nova: 37997f75-0637-4a69-bf7e-49ff2ff11fa5, Trove: 7ab9410c-edda-4623-a51a-1bb806666cb3, Sahara: e987c60b-5925-431c -a15b-6b8f87291c8c",
+          "enum": [
+            "37997f75-0637-4a69-bf7e-49ff2ff11fa5",
+            "7ab9410c-edda-4623-a51a-1bb806666cb3",
+            "e987c60b-5925-431c-a15b-6b8f87291c8c"
+          ]
+        },
+        "status": {
+          "$ref": "#/definitions/planStatusObject",
+          "description": "Статус плана. ``running`` — план активен.\n\n``suspended`` — план остановлен.\n\n``deleted`` — план удалён"
+        },
+        "parameters": {
+          "$ref": "#/definitions/planParameters",
+          "description": "DEPRECATED. Оставлена ​​поддержка типов для старых версий Karbor в Private Cloud",
+          "x-nullable": true
+        },
+        "full_day": {
+          "description": "``NULL`` — полное резервное копирование, ``0-6`` — инкрементальное резервное копирование, число представляет день недели полного резервного копирования",
+          "type": "integer"
+        },
+        "retention_type": {
+          "$ref": "#/definitions/retentionType",
+          "description": "Тип политики хранения"
+        },
+        "gfs": {
+          "$ref": "#/definitions/gfsResponse"
+        },
+        "checkpoints_stats": {
+          "$ref": "#/definitions/checkpointStatistics"
+        }
+      },
+      "required": [
+        "name",
+        "id",
+        "resources",
+        "full_day"
+      ]
+    },
+    "putPlanRequest": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "$ref": "#/definitions/shortPlanObject"
+        }
+      }
+    },
+    "postPlanRequest": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Название плана"
+            },
+            "resources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/resources"
+              }
+            },
+            "provider_id": {
+              "type": "string",
+              "description": "Идентификатор провайдера. Nova: 37997f75-0637-4a69-bf7e-49ff2ff11fa5, Trove: 7ab9410c-edda-4623-a51a-1bb806666cb3, Sahara: e987c60b-5925-431c -a15b-6b8f87291c8c",
+              "enum": [
+                "37997f75-0637-4a69-bf7e-49ff2ff11fa5",
+                "7ab9410c-edda-4623-a51a-1bb806666cb3",
+                "e987c60b-5925-431c-a15b-6b8f87291c8c"
+              ]
+            },
+            "parameters": {
+              "$ref": "#/definitions/planParameters",
+              "description": "DEPRECATED. Оставлена ​​поддержка типов для старых версий Karbor в Private Cloud",
+              "x-nullable": true
+            },
+            "full_day": {
+              "type": "integer",
+              "x-nullable": true,
+              "maximum": 6,
+              "minimum": 0,
+              "description": "``NULL`` — план полного резервного копирования, ``0-6`` — план инкрементального резервного копирования, число представляет день недели полного резервного копирования"
+            },
+            "retention_type": {
+              "$ref": "#/definitions/retentionType",
+              "description": "Тип политики хранения"
+            },
+            "gfs": {
+              "$ref": "#/definitions/gfsRequest",
+              "description": "Объект ``gfsRequest`` в формате JSON при использовании политики хранения GFS"
+            }
+          },
+          "required": [
+            "name",
+            "resources",
+            "provider_id"
+          ]
+        }
+      }
+    },
+    "planResponse": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "$ref": "#/definitions/planObject"
+        }
+      }
+    },
+    "listPlanResponse": {
+      "type": "object",
+      "properties": {
+        "plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/planObject"
+          }
+        }
+      }
+    },
+    "listTriggersResponse": {
+      "type": "object",
+      "properties": {
+        "triggers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/triggerObject"
+          }
+        }
+      }
+    },
+    "triggerResponse": {
+      "type": "object",
+      "properties": {
+        "trigger_info": {
+          "$ref": "#/definitions/triggerObject"
+        }
+      }
+    },
+    "triggerRequest": {
+      "type": "object",
+      "properties": {
+        "trigger_info": {
+          "$ref": "#/definitions/shortTriggerObject"
+        }
+      }
+    },
+    "updateTriggerRequest": {
+      "type": "object",
+      "properties": {
+        "trigger_info": {
+          "type": "object",
+          "properties": {
+            "max_backups": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "Максимальное количество резервных копий, хранящихся в плане"
+            },
+            "pattern": {
+              "type": "string",
+              "description": "Шаблон представляет собой правило cron для резервного копирования. Для БД или кластера БД, если период времени меньше 1 дня, доступны только 3, 6, 12 периодов времени"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 100,
+              "description": "Имя триггера"
+            }
+          }
+        }
+      },
+      "required": [
+        "trigger_info"
+      ]
+    },
+    "shortTriggerObject": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100,
+          "description": "Имя триггера"
+        },
+        "plan_id": {
+          "type": "string",
+          "description": "Идентификатор плана"
+        },
+        "properties": {
+          "$ref": "#/definitions/triggerProperties",
+          "description": "Различные свойства триггера. Для получения дополнительной информации см. описание объекта ``triggerProperties``"
+        }
+      },
+      "required": [
+        "name",
+        "properties",
+        "plan_id"
+      ]
+    },
+    "triggerObject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Идентификатор триггера"
+        },
+        "plan_id": {
+          "type": "string",
+          "description": "Идентификатор плана"
+        },
+        "name": {
+          "type": "string",
+          "description": "Имя триггера"
+        },
+        "properties": {
+          "$ref": "#/definitions/triggerProperties",
+          "description": "Свойства триггера. Для получения дополнительной информации см. описание объекта ``triggerProperties``"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Идентификатор проекта. Его можно найти в настройках проекта на вкладке Terraform"
+        }
+      },
+      "required": [
+        "name",
+        "id",
+        "plan_id",
+        "properties",
+        "project_id"
+      ],
+      "description": "Объект по умолчанию создаётся только в автоматических планах резервного копирования"
+    },
+    "triggerProperties": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "description": "Шаблон представляет собой правило cron для резервного копирования. Примечание: для БД или кластера БД, если период времени меньше 1 дня, доступны только периоды времени 3, 6, 12 часов"
+        },
+        "max_backups": {
+          "type": "integer",
+          "maximum": 200,
+          "minimum": 1,
+          "description": "Максимальное количество резервных копий, хранящихся в плане"
+        },
+        "next_time": {
+          "type": "integer",
+          "description": "Время создания следующей резервной копии"
+        }
+      },
+      "required": [
+        "pattern"
+      ]
+    },
+    "retentionType": {
+      "type": "string",
+      "enum": [
+        "max_backups",
+        "gfs"
+      ]
+    },
+    "gfsRequest": {
+      "type": "object",
+      "properties": {
+        "grandfather": {
+          "type": "integer",
+          "maximum": 10,
+          "minimum": 0,
+          "x-nullable": false,
+          "description": "Количество ежегодных резервных копий"
+        },
+        "father": {
+          "type": "integer",
+          "maximum": 120,
+          "minimum": 0,
+          "x-nullable": false,
+          "description": "Количество ежемесячных резервных копий"
+        },
+        "son": {
+          "type": "integer",
+          "maximum": 53,
+          "minimum": 1,
+          "x-nullable": false,
+          "description": "Количество ежедневных резервных копий"
+        }
+      },
+      "required": [
+        "son"
+      ]
+    },
+    "gfsResponse": {
+      "type": "object",
+      "properties": {
+        "grandfather": {
+          "type": "integer",
+          "maximum": 10,
+          "minimum": 0,
+          "x-nullable": false,
+          "description": "Количество ежегодных резервных копий"
+        },
+        "father": {
+          "type": "integer",
+          "maximum": 120,
+          "minimum": 0,
+          "x-nullable": false,
+          "description": "Количество ежемесячных резервных копий"
+        },
+        "son": {
+          "type": "integer",
+          "maximum": 53,
+          "minimum": 1,
+          "x-nullable": false,
+          "description": "Количество ежедневных резервных копий"
+        }
+      },
+      "required": [
+        "grandfather",
+        "father",
+        "son"
+      ]
+    },
+    "entityCount": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "integer",
+          "description": "Количество доступных объектов"
+        },
+        "in_progress": {
+          "type": "integer",
+          "description": "Количество объектов в процессе"
+        },
+        "error": {
+          "type": "integer",
+          "description": "Количество объектов с ошибкой"
+        }
+      }
+    },
+    "listCheckpointsResponse": {
+      "type": "object",
+      "properties": {
+        "checkpoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/checkpointObject"
+          }
+        }
+      }
+    },
+    "listCheckpointsGroupedByPlanIDResponse": {
+      "type": "object",
+      "properties": {
+        "project_id": {
+          "type": "string"
+        },
+        "plan_id": {
+          "type": "string"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/resource"
+          }
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "resource_type": {
+          "type": "string",
+          "description": "Тип ресурса"
+        },
+        "number_of_full_backups": {
+          "type": "integer"
+        },
+        "number_of_incremental_backups": {
+          "type": "integer"
+        },
+        "last_created_at": {
+          "type": "string"
+        },
+        "total_size": {
+          "type": "integer"
+        },
+        "backups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/backup"
+          }
+        }
+      }
+    },
+    "backup": {
+      "type": "object",
+      "properties": {
+        "checkpoint_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/checkpointStatus"
+        },
+        "checkpoint_resource_id": {
+          "type": "string"
+        },
+        "is_incremental": {
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "is_old_backup": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Используется несколькими контрольно-пропускными пунктами"
+        },
+        "size": {
+          "type": "integer",
+          "description": "Размер резервной копии"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "link_id": {
+          "type": "string"
+        }
+      }
+    },
+    "checkpointStatus": {
+      "type": "string",
+      "enum": [
+        "error",
+        "protecting",
+        "available",
+        "deleting",
+        "deleted",
+        "error-deleting",
+        "new",
+        "restoring"
+      ]
+    },
+    "checkpointRequestObject": {
+      "type": "object",
+      "properties": {
+        "checkpoint": {
+          "$ref": "#/definitions/checkpointShortObject"
+        }
+      },
+      "required": [
+        "checkpoint"
+      ]
+    },
+    "checkpointResponseObject": {
+      "type": "object",
+      "properties": {
+        "checkpoint": {
+          "$ref": "#/definitions/checkpointObject"
+        }
+      }
+    },
+    "checkpointMetadataObject": {
+      "type": "object",
+      "properties": {
+        "resource_metadata": {
+          "type": "object",
+          "properties": {
+            "server_metadata": {
+              "$ref": "#/definitions/checkpointServerMetadata"
+            },
+            "boot_metadata": {
+              "$ref": "#/definitions/checkpointBootMetadata"
+            },
+            "attach_metadata": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/bootAttachMetadata"
+              }
+            },
+            "database_metadata": {
+              "$ref": "#/definitions/databaseMetadata"
+            }
+          }
+        }
+      }
+    },
+    "databaseMetadata": {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "string"
+        },
+        "datastore": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          }
+        },
+        "flavor": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        }
+      }
+    },
+    "checkpointServerMetadata": {
+      "type": "object",
+      "properties": {
+        "availability_zone": {
+          "type": "string"
+        },
+        "key_name": {
+          "type": "string"
+        },
+        "floating_ips": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "flavor": {
+          "type": "string"
+        },
+        "networks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "security_groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bootAttachMetadata": {
+      "type": "object",
+      "properties": {
+        "volume_image_metadata": {
+          "type": "object",
+          "properties": {
+            "os_distro": {
+              "type": "string"
+            },
+            "os_require_quiesce": {
+              "type": "string"
+            },
+            "image_id": {
+              "type": "string"
+            },
+            "container_format": {
+              "type": "string"
+            },
+            "hw_qemu_guest_agent": {
+              "type": "string"
+            },
+            "disk_format": {
+              "type": "string"
+            },
+            "os_admin_user": {
+              "type": "string"
+            },
+            "image_name": {
+              "type": "string"
+            },
+            "os_version": {
+              "type": "string"
+            },
+            "hw_boot_menu": {
+              "type": "string"
+            },
+            "hw_rng_model": {
+              "type": "string"
+            },
+            "min_disk": {
+              "type": "string"
+            },
+            "checksum": {
+              "type": "string"
+            },
+            "min_ram": {
+              "type": "string"
+            },
+            "size": {
+              "type": "string"
+            }
+          }
+        },
+        "server_id": {
+          "type": "string"
+        },
+        "attachment_id": {
+          "type": "string"
+        },
+        "availability_zone": {
+          "type": "string"
+        },
+        "bootable": {
+          "type": "string"
+        },
+        "attached_at": {
+          "type": "string"
+        },
+        "volume_type": {
+          "type": "string"
+        },
+        "volume_type_id": {
+          "type": "string"
+        },
+        "host_name": {
+          "type": "string"
+        },
+        "volume_id": {
+          "type": "string"
+        },
+        "device": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        }
+      }
+    },
+    "checkpointBootMetadata": {
+      "type": "object",
+      "properties": {
+        "boot_attach_metadata": {
+          "$ref": "#/definitions/bootAttachMetadata"
+        },
+        "boot_volume_id": {
+          "type": "string"
+        },
+        "boot_device_type": {
+          "type": "string"
+        }
+      }
+    },
+    "checkpointShortObject": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string"
+        },
+        "extra_info": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "plan_id"
+      ]
+    },
+    "checkpointObject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Идентификатор контрольной точки"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/checkpointStatus",
+          "description": "Статус контрольной точки"
+        },
+        "protection_plan": {
+          "type": "object",
+          "$ref": "#/definitions/checkpointPlanObject"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/checkpointResources"
+          },
+          "description": "Ресурс контрольной точки"
+        },
+        "size": {
+          "type": "integer",
+          "description": "Размер контрольной точки. Представляет собой сумму размеров её ресурсов (учитывается максимальная емкость каждого)"
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "Время создания контрольной точки в Unix Timestamp (служебное поле)"
+        },
+        "created_at": {
+          "type": "string",
+          "description": "Время создания контрольной точки в стандарте ISO 8601"
+        },
+        "link_id": {
+          "type": "string",
+          "description": "NULL, если резервная копия полная, идентификатор, если резервная копия инкрементальная"
+        },
+        "extra_info": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "external_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Идентификаторы внешних ресурсов. По умолчанию виртуальная машина имеет 2 внешних идентификатора: экземпляр Nova и его загрузочный диск в Cinder. БД и кластер БД имеют 1 внешний идентификатор"
+        }
+      },
+      "required": [
+        "id",
+        "timestamp",
+        "status",
+        "size",
+        "protection_plan",
+        "created_at",
+        "external_ids"
+      ]
+    },
+    "checkpointPlanObject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/resources"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "resources"
+      ]
+    },
+    "restoreApiObject": {
+      "type": "object",
+      "properties": {
+        "restore": {
+          "$ref": "#/definitions/restoreObject"
+        }
+      }
+    },
+    "listRestoreResponse": {
+      "type": "object",
+      "properties": {
+        "restores": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/restoreObject"
+          }
+        }
+      }
+    },
+    "restoreObject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Идентификатор восстановления"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "checkpoint_id": {
+          "type": "string",
+          "description": "Идентификатор контрольной точки, связанной с восстановлением"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/restoreParameters"
+          },
+          "description": "Параметры, необходимые для восстановления ``restoreObject``"
+        },
+        "resources_reason": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Причины ошибок в ресурсах, которые не удалось восстановить"
+        },
+        "resources_status": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Статусы ресурсов"
+        }
+      },
+      "required": [
+        "provider_id",
+        "checkpoint_id",
+        "parameters"
+      ]
+    },
+    "restoreParameters": {
+      "type": "object",
+      "properties": {
+        "restore_name": {
+          "type": "string"
+        },
+        "restore_keypair": {
+          "type": "string"
+        },
+        "availability_zone": {
+          "type": "string"
+        },
+        "restore_net_id": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "volume_type": {
+          "type": "string"
+        },
+        "enable_fip": {
+          "type": "boolean"
+        },
+        "enable_geo_replication": {
+          "type": "boolean"
+        },
+        "flavor": {
+          "type": "string"
+        },
+        "volume_target_vm_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "restore_name"
+      ]
+    },
+    "providerResponse": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "$ref": "#/definitions/providerObject"
+        }
+      }
+    },
+    "providerListResponse": {
+      "type": "object",
+      "properties": {
+        "providers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/providerObject"
+          }
+        }
+      }
+    },
+    "providerObject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Идентификатор провайдера"
+        },
+        "name": {
+          "type": "string",
+          "description": "Имя провайдера"
+        }
+      }
+    },
+    "InUseResources": {
+      "type": "object",
+      "properties": {
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/InUseResource"
+          }
+        }
+      }
+    },
+    "InUseResource": {
+      "type": "object",
+      "properties": {
+        "external_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "protecting",
+            "restoring"
+          ]
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "project_id": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "is_admin": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "user_id": {
+          "type": "string"
+        }
+      }
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": "integer"
+        }
+      }
+    },
+    "checkpointStatistics": {
+      "type": "object",
+      "properties": {
+        "counts": {
+          "$ref": "#/definitions/entityCount"
+        },
+        "last_time": {
+          "type": "integer",
+          "description": "Время создания последней контрольной точки в Unix Timestamp"
+        }
+      }
+    },
+    "restoreStatistics": {
+      "type": "object",
+      "properties": {
+        "counts": {
+          "$ref": "#/definitions/entityCount"
+        }
+      }
+    },
+    "protectableTypes": {
+      "type": "string",
+      "enum": [
+        "OS::Cinder::Volume",
+        "OS::Glance::Image",
+        "OS::Nova::Server",
+        "OS::Trove::Instance",
+        "OS::Trove::Cluster",
+        "OS::Sahara::Cluster"
+      ]
+    }
+  }
+}
