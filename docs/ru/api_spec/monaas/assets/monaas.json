@@ -1,0 +1,796 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "Cloud Monitoring",
+        "description": "Спецификация API для Cloud Monitoring",
+        "version": "1.0.0"
+    },
+    "schemes": [
+        "https",
+        "http"
+    ],
+    "basePath": "/v1/",
+    "securityDefinitions": {
+        "keystone": {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-Auth-Token"
+        }
+    },
+    "security": [
+        {
+            "keystone": []
+        }
+    ],
+    "paths": {
+        "/namespaces": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "namespaces"
+                ],
+                "summary": "Получить список пространств имен",
+                "description": "Получить список пространств имен (namespaces), которые можно использовать в запросах",
+                "operationId": "allowedNamespaces",
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "schema": {
+                            "description": "Список разрешенных пространств имен",
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/responses/401"
+                    },
+                    "500": {
+                        "$ref": "#/responses/500"
+                    }
+                }
+            }
+        },
+        "/{project_id}/query": {
+            "get": {
+                "tags": [
+                    "instant"
+                ],
+                "summary": "Получить метрики в момент времени (instant query)",
+                "description": "Метод возвращает значения метрик для заданного момента времени",
+                "operationId": "InstantQuery",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "schema": {
+                            "$ref": "#/definitions/getInstantQueryResponse"
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/responses/500"
+                    },
+                    "502": {
+                        "$ref": "#/responses/502"
+                    },
+                    "503": {
+                        "$ref": "#/responses/503"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "description": "PID проекта",
+                        "type": "string"
+                    },
+                    {
+                        "name": "namespace",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Пространство имен",
+                        "default": "default"
+                    },
+                    {
+                        "name": "query",
+                        "in": "query",
+                        "required": true,
+                        "type": "string",
+                        "description": "Выражение запроса на языке [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/)",
+                        "example": "cpu_usage_user{vm_uuid=\"8c12b66b-XXXX-f178f04baeaa\"}"
+                    },
+                    {
+                        "name": "time",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Момент времени, для которого запрашиваются значения метрик. Формат: RFC3339 или Unix timestamp. Если параметр не указан, используется текущий момент времени сервера",
+                        "example": "2024-02-01T20:10:51.781Z"
+                    },
+                    {
+                        "name": "step",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Диапазон времени перед значением параметра ``time``. Здесь будет осуществляться поиск значений метрик, если они не будут найдены для момента, указанного в ``time``. Формат: продолжительность (duration) на [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/#time-durations)",
+                        "example": "1m"
+                    }
+                ]
+            }
+        },
+        "/{project_id}/query_range": {
+            "get": {
+                "tags": [
+                    "rangequery"
+                ],
+                "summary": "Получить метрики в диапазоне времени (range query)",
+                "description": "Метод возвращает значения метрик в заданном диапазоне времени",
+                "operationId": "RangeQuery",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "schema": {
+                            "$ref": "#/definitions/getRangeQueryResponse"
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/responses/500"
+                    },
+                    "502": {
+                        "$ref": "#/responses/502"
+                    },
+                    "503": {
+                        "$ref": "#/responses/503"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "description": "PID проекта",
+                        "type": "string"
+                    },
+                    {
+                        "name": "namespace",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Пространство имен",
+                        "default": "default"
+                    },
+                    {
+                        "name": "query",
+                        "in": "query",
+                        "required": true,
+                        "description": "Выражение запроса на языке [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/)",
+                        "type": "string",
+                        "example": "cpu_usage_user{vm_uuid=\"8c12b66b-XXXX-f178f04baeaa\"}"
+                    },
+                    {
+                        "name": "start",
+                        "in": "query",
+                        "required": true,
+                        "type": "string",
+                        "description": "Начало диапазона времени, для которого запрашиваются значения метрик. Формат: RFC3339 или Unix timestamp",
+                        "example": "2024-02-01T20:10:51.781Z"
+                    },
+                    {
+                        "name": "end",
+                        "in": "query",
+                        "required": true,
+                        "type": "string",
+                        "description": "Конец диапазона времени, для которого запрашиваются значения метрик. Формат: RFC3339 или Unix timestamp",
+                        "example": "2024-02-01T20:20:51.781Z"
+                    },
+                    {
+                        "name": "step",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Шаг, с которым необходимо получить значения метрик в заданном диапазоне времени. Формат: продолжительность (duration) на [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/#time-durations)",
+                        "example": "10s"
+                    },
+                    {
+                        "name": "timeout",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Предельная длительность выполнения запроса. Формат: продолжительность (duration) на [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/#time-durations)",
+                        "example": "10m"
+                    }
+                ]
+            }
+        },
+        "/{project_id}/series": {
+            "get": {
+                "tags": [
+                    "series"
+                ],
+                "summary": "Получить список метрик по заданным фильтрам (series query)",
+                "description": "Метод возвращает список метрик по заданным [фильтрам](https://prometheus.io/docs/prometheus/latest/querying/api/#finding-series-by-label-matchers). Фильтр задается набором меток в виде пар ключ/значение",
+                "operationId": "SeriesQuery",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "schema": {
+                            "$ref": "#/definitions/getSeriesQueryResponse"
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/responses/500"
+                    },
+                    "502": {
+                        "$ref": "#/responses/502"
+                    },
+                    "503": {
+                        "$ref": "#/responses/503"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "description": "PID проекта",
+                        "type": "string"
+                    },
+                    {
+                        "name": "namespace",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Пространство имен",
+                        "default": "default"
+                    },
+                    {
+                        "name": "match[]",
+                        "in": "query",
+                        "required": true,
+                        "type": "array",
+                        "collectionFormat": "multi",
+                        "description": "Выражение для фильтра на языке [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/). В выражении должна быть задана хотя бы одна метка в виде пары ключ/значение",
+                        "example": "{vm_uuid=\"8c12b66b-XXXX-f178f04baeaa\"}",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "start",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Начало диапазона времени, в котором нужно провести поиск подходящих метрик. Формат: RFC3339 или Unix timestamp",
+                        "example": "2024-02-01T20:10:51.781Z"
+                    },
+                    {
+                        "name": "end",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Конец диапазона времени, в котором нужно провести поиск подходящих метрик. Формат: RFC3339 или Unix timestamp",
+                        "example": "2024-02-01T20:20:51.781Z"
+                    }
+                ]
+            }
+        },
+        "/{project_id}/labels": {
+            "get": {
+                "tags": [
+                    "labels"
+                ],
+                "summary": "Получить список меток",
+                "description": "Метод возвращает список имен меток. В качестве параметров могут быть указаны селекторы метрик и/или диапазон времени, из которых нужно читать имена меток",
+                "operationId": "Labels",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "schema": {
+                            "$ref": "#/definitions/getLabelsResponse"
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/responses/500"
+                    },
+                    "502": {
+                        "$ref": "#/responses/502"
+                    },
+                    "503": {
+                        "$ref": "#/responses/503"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "description": "PID проекта",
+                        "type": "string"
+                    },
+                    {
+                        "name": "namespace",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Пространство имен",
+                        "default": "default"
+                    },
+                    {
+                        "name": "match[]",
+                        "in": "query",
+                        "type": "array",
+                        "collectionFormat": "multi",
+                        "description": "Выражение для фильтра на языке [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/). Позволяет выбрать метрики, из которых будут считаны имена меток",
+                        "example": "{vm_uuid=\"8c12b66b-XXXX-f178f04baeaa\"}",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "start",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Начало диапазона времени, в котором нужно считать имена меток. Формат: RFC3339 или Unix timestamp",
+                        "example": "2024-02-01T20:10:51.781Z"
+                    },
+                    {
+                        "name": "end",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Конец диапазона времени, в котором нужно считать имена меток. Формат: RFC3339 или Unix timestamp",
+                        "example": "2024-02-01T20:20:51.781Z"
+                    }
+                ]
+            }
+        },
+        "/{project_id}/label/{label_name}/values": {
+            "get": {
+                "tags": [
+                    "labelvalues"
+                ],
+                "summary": "Получить значения метки",
+                "description": "Метод возвращает значения метки с заданным именем. В качестве параметров могут быть указаны селекторы метрик и/или диапазон времени, из которых нужно читать значения метки",
+                "operationId": "LabelValues",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "schema": {
+                            "$ref": "#/definitions/getLabelValuesResponse"
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/responses/500"
+                    },
+                    "502": {
+                        "$ref": "#/responses/502"
+                    },
+                    "503": {
+                        "$ref": "#/responses/503"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "path",
+                        "required": true,
+                        "description": "PID проекта",
+                        "type": "string"
+                    },
+                    {
+                        "name": "label_name",
+                        "in": "path",
+                        "required": true,
+                        "description": "Имя метки, значения которой нужно получить",
+                        "type": "string"
+                    },
+                    {
+                        "name": "namespace",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Пространство имен",
+                        "default": "default"
+                    },
+                    {
+                        "name": "match[]",
+                        "in": "query",
+                        "type": "array",
+                        "collectionFormat": "multi",
+                        "description": "Выражение для фильтра на языке [PromQL](https://prometheus.io/docs/prometheus/latest/querying/basics/). Позволяет выбрать метрики, из которых будут считаны значения метки с заданным именем",
+                        "example": "{vm_uuid=\"8c12b66b-XXXX-f178f04baeaa\"}",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "start",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Начало диапазона времени, в котором нужно считать значения метки. Формат: RFC3339 или Unix timestamp",
+                        "example": "2024-02-01T20:10:51.781Z"
+                    },
+                    {
+                        "name": "end",
+                        "in": "query",
+                        "type": "string",
+                        "description": "Конец диапазона времени, в котором нужно считать значения метки. Формат: RFC3339 или Unix timestamp",
+                        "example": "2024-02-01T20:20:51.781Z"
+                    }
+                ]
+            }
+        }
+    },
+    "responses": {
+        "400": {
+            "description": "Некорректный запрос",
+            "schema": {
+                "$ref": "#/definitions/ErrorBadRequest"
+            }
+        },
+        "401": {
+            "description": "Ошибка аутентификации",
+            "schema": {
+                "$ref": "#/definitions/Error"
+            }
+        },
+        "403": {
+            "description": "Недостаточно прав",
+            "schema": {
+                "$ref": "#/definitions/Error"
+            }
+        },
+        "500": {
+            "description": "Внутренняя ошибка сервера",
+            "schema": {
+                "$ref": "#/definitions/Error"
+            }
+        },
+        "502": {
+            "description": "Неверный шлюз",
+            "schema": {
+                "$ref": "#/definitions/Error"
+            }
+        },
+        "503": {
+            "description": "Сервис временно недоступен",
+            "schema": {
+                "$ref": "#/definitions/Error"
+            }
+        }
+    },
+    "definitions": {
+        "Error": {
+            "description": "Сообщение об ошибке",
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string",
+                    "example": "Something bad happened"
+                }
+            }
+        },
+        "ErrorBadRequest": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string"
+                },
+                "errorType": {
+                    "type": "string"
+                },
+                "error": {
+                    "type": "string"
+                }
+            }
+        },
+        "StatusResponse": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "resultType": {
+            "type": "string",
+            "description": "Тип результата выполнения запроса",
+            "enum": [
+                "matrix",
+                "vector",
+                "scalar",
+                "string"
+            ]
+        },
+        "status": {
+            "type": "string",
+            "description": "Статус выполнения запроса",
+            "enum": [
+                "success",
+                "error"
+            ]
+        },
+        "getInstantQueryResponse": {
+            "type": "object",
+            "description": "Результат запроса метрик для заданного момента времени",
+            "properties": {
+                "status": {
+                    "$ref": "#/definitions/status"
+                },
+                "data": {
+                    "type": "object",
+                    "properties": {
+                        "resultType": {
+                            "$ref": "#/definitions/resultType"
+                        },
+                        "result": {
+                            "type": "array",
+                            "description": "Метрики и их значения",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "metric": {
+                                        "type": "object"
+                                    },
+                                    "value": {
+                                        "type": "array",
+                                        "items": {}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "example": {
+                "status": "success",
+                "data": {
+                    "resultType": "vector",
+                    "result": [
+                        {
+                            "metric": {
+                                "__name__": "metric_query_test",
+                                "test": "instant_query_test"
+                            },
+                            "value": [
+                                1710496778,
+                                "26"
+                            ]
+                        },
+                        {
+                            "metric": {
+                                "__name__": "metric_query_test",
+                                "test": "instant_query_test_2"
+                            },
+                            "value": [
+                                1710496778,
+                                "27"
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        "getRangeQueryResponse": {
+            "type": "object",
+            "description": "Результат запроса метрик для заданного диапазона времени",
+            "properties": {
+                "status": {
+                    "$ref": "#/definitions/status"
+                },
+                "data": {
+                    "type": "object",
+                    "properties": {
+                        "resultType": {
+                            "$ref": "#/definitions/resultType"
+                        },
+                        "result": {
+                            "type": "array",
+                            "description": "Метрики и их значения",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "metric": {
+                                        "type": "object"
+                                    },
+                                    "values": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "example": {
+                "status": "success",
+                "data": {
+                    "resultType": "vector",
+                    "result": [
+                        {
+                            "metric": {
+                                "__name__": "metric_query_test",
+                                "test": "range_query_test"
+                            },
+                            "values": [
+                                [
+                                    1710430800,
+                                    "871"
+                                ],
+                                [
+                                    1710430815,
+                                    "871"
+                                ],
+                                [
+                                    1710430830,
+                                    "871"
+                                ]
+                            ]
+                        },
+                        {
+                            "metric": {
+                                "__name__": "metric_query_test",
+                                "test": "range_query_test_2"
+                            },
+                            "values": [
+                                [
+                                    1710430800,
+                                    "870"
+                                ],
+                                [
+                                    1710430815,
+                                    "870"
+                                ],
+                                [
+                                    1710430830,
+                                    "870"
+                                ]
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        "getSeriesQueryResponse": {
+            "type": "object",
+            "description": "Результат поиска метрик по заданным фильтрам",
+            "properties": {
+                "status": {
+                    "$ref": "#/definitions/status"
+                },
+                "data": {
+                    "type": "array",
+                    "description": "Список метрик",
+                    "items": {}
+                }
+            },
+            "example": {
+                "status": "success",
+                "data": [
+                    {
+                        "__name__": "up",
+                        "job": "prometheus",
+                        "instance": "localhost:9090"
+                    },
+                    {
+                        "__name__": "up",
+                        "job": "node",
+                        "instance": "localhost:9091"
+                    },
+                    {
+                        "__name__": "process_start_time_seconds",
+                        "job": "prometheus",
+                        "instance": "localhost:9090"
+                    }
+                ]
+            }
+        },
+        "getLabelsResponse": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "$ref": "#/definitions/status"
+                },
+                "data": {
+                    "type": "array",
+                    "description": "Список меток",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "example": {
+                "status": "success",
+                "data": [
+                    "host",
+                    "application",
+                    "job",
+                    "http_code"
+                ]
+            }
+        },
+        "getLabelValuesResponse": {
+            "type": "object",
+            "description": "Результат запроса значений метки",
+            "properties": {
+                "status": {
+                    "$ref": "#/definitions/status"
+                },
+                "data": {
+                    "type": "array",
+                    "description": "Список значений метки",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "example": {
+                "status": "success",
+                "data": [
+                    "postgresql",
+                    "nginx",
+                    "node"
+                ]
+            }
+        }
+    }
+}

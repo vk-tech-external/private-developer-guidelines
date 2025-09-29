@@ -1,0 +1,970 @@
+{
+    "openapi": "3.0.2",
+    "info": {
+        "version": "4.1.0",
+        "title": "trove",
+        "description": "Сервис управляемых баз данных (DBaaS)"
+    },
+    "securityDefinitions": {
+        "keystone": {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-Auth-Token"
+        }
+    },
+    "security": [
+        {
+            "keystone": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "database-instances",
+            "description": "Базы данных"
+        },
+        {
+            "name": "datastores",
+            "description": "Хранилища данных"
+        },
+        {
+            "name": "api-versions",
+            "description": "Версии API"
+        }
+    ],
+    "paths": {
+        "/v1.0/{accountId}/instances/{instanceId}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "name": "instanceId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор экземпляра БД",
+                        "required": false
+                    },
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "ОК"
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "database-instances"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "name": "instanceId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор экземпляра БД",
+                        "required": false
+                    },
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "database-instances"
+                ]
+            },
+            "put": {
+                "parameters": [
+                    {
+                        "name": "configuration",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор группы конфигурации, которую необходимо\nприсоединить к экземпляру",
+                        "required": true
+                    },
+                    {
+                        "name": "instanceId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор экземпляра БД",
+                        "required": false
+                    },
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "ОК"
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "415": {
+                        "description": "Формат данных не соответствует ожидаемому"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "database-instances"
+                ]
+            },
+            "patch": {
+                "parameters": [
+                    {
+                        "name": "replica_of",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор или имя существующего экземпляра БД, из которого\nреплицируется",
+                        "required": false
+                    },
+                    {
+                        "name": "slave_of",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Чтобы отсоединить реплику, установите для параметра ``slave_of`` значение null",
+                        "required": true
+                    },
+                    {
+                        "name": "instanceId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор экземпляра БД",
+                        "required": false
+                    },
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "ОК"
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "415": {
+                        "description": "Формат данных не соответствует ожидаемому"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "database-instances"
+                ]
+            }
+        },
+        "/v1.0/{accountId}/instances": {
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "properties": {
+                                            "users": {
+                                                "type": "object",
+                                                "description": "Пользователи"
+                                            },
+                                            "password": {
+                                                "type": "string",
+                                                "description": "Пароль для этих пользователей при создании\nэкземпляра БД"
+                                            },
+                                            "datastore_version": {
+                                                "type": "string",
+                                                "description": "Имя версии хранилища данных, которая будет использоваться при\nсоздании экземпляра БД"
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "description": "Имя создаваемой группы конфигурации"
+                                            },
+                                            "flavorRef": {
+                                                "type": "string",
+                                                "description": "Ссылка на href, который является фактическим URI для типа ВМ, как он отображается в ответе списка типов ВМ. Вместо\nURI типа ВМ так же можно передать целое число идентификатора типа ВМ в качестве значения\n``flavorRef``. Пример: ``1``"
+                                            },
+                                            "characterSet": {
+                                                "type": "string",
+                                                "description": "Набор символов и кодировок. По умолчанию –\n``utf8``. Информация о поддерживаемых наборах символов и\nсопоставлениях —\n``https://dev.mysql.com/doc/refman/5.7/en/charset-mysql.html``"
+                                            },
+                                            "replica_count": {
+                                                "type": "integer",
+                                                "description": "Количество создаваемых реплик по умолчанию равно 1"
+                                            },
+                                            "instance": {
+                                                "type": "object",
+                                                "description": "Инстанс"
+                                            },
+                                            "collate": {
+                                                "type": "string",
+                                                "description": "Набор правил для сравнения символов в\nнаборе символов. По умолчанию используется ``utf8generalci``. Информация\nо поддерживаемых наборах символов и правилах сортировки —\n ``https://dev.mysql.com/doc/refman/5.7/en/charset-mysql.html``"
+                                            },
+                                            "databases": {
+                                                "type": "object",
+                                                "description": "БД"
+                                            },
+                                            "datastore": {
+                                                "type": "string",
+                                                "description": "Хранилище данных, назначенное группе конфигурации.\nОбязательно, если не указано хранилище данных по умолчанию"
+                                            },
+                                            "configuration": {
+                                                "type": "string",
+                                                "description": "Идентификатор группы конфигурации, которую вы хотите\nприсоединить к экземпляру"
+                                            },
+                                            "type": {
+                                                "type": "string",
+                                                "description": "Тип тома, который будет использоваться. Вы можете перечислить\nдоступные типы томов в вашей системе с помощью команды ``cinder type-list``. Если необходимо указать тип тома, укажите размер тома"
+                                            },
+                                            "replica_of": {
+                                                "type": "string",
+                                                "description": "Идентификатор или имя существующего экземпляра БД, из которого\nреплицируется"
+                                            },
+                                            "size": {
+                                                "type": "integer",
+                                                "description": "Размер тома в ГБ. Допустимое значение\nот 1 до 50"
+                                            },
+                                            "accountId": {
+                                                "type": "string",
+                                                "description": "Идентификатор учетной записи владельца экземпляра БД"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "properties": {
+                                                "updated": {
+                                                    "type": "string",
+                                                    "description": "Дата и время обновления ресурса.\n\nФормат отметки даты и времени — CCYY- MM-DDThh:mm:sshh:mm\n\nЗначение ``hh:mm``, если оно включено, представляет собой часовой пояс как смещение\nот UTC.\n\nПример: ``2015-08-27T09:49:58 -05:00``.\n\nПредполагается часовой пояс UTC"
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "description": "Имя создаваемой группы конфигурации"
+                                                },
+                                                "created": {
+                                                    "type": "string",
+                                                    "description": "Дата и время создания ресурса.\n\nФормат отметки даты и времени — CCYY- MM-DDThh:mm:sshh:mm\n\nПример: ``2015-08-27T09:49:58-05:00``.\n\nЗначение ``hh:mm``, если оно включено, является часовым поясом как смещение\nот UTC. В предыдущем примере значение смещения равно ``-05:00``"
+                                                },
+                                                "characterSet": {
+                                                    "type": "string",
+                                                    "description": "Набор символов и кодировок. По умолчанию –\n``utf8``. Информация о поддерживаемых наборах символов и\nсопоставлениях —\n``https://dev.mysql.com/doc/refman/5.7/en/charset-mysql.html``"
+                                                },
+                                                "instance": {
+                                                    "type": "object",
+                                                    "description": "Инстанс"
+                                                },
+                                                "collate": {
+                                                    "type": "string",
+                                                    "description": "Набор правил для сравнения символов в\nнаборе символов. По умолчанию используется ``utf8generalci``. Информация\nо поддерживаемых наборах символов и правилах сортировки —\n ``https://dev.mysql.com/doc/refman/5.7/en/charset-mysql.html``"
+                                                },
+                                                "databases": {
+                                                    "type": "object",
+                                                    "description": "БД"
+                                                },
+                                                "flavor": {
+                                                    "type": "object",
+                                                    "description": "Объект, включающий целое число идентификаторов инстанса и относительные ссылки на инстансы"
+                                                },
+                                                "users": {
+                                                    "type": "object",
+                                                    "description": "Пользователи"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "database-instances"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "database-instances"
+                ]
+            }
+        },
+        "/v1.0/{accountId}/instances/{instanceId}/configuration": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "instanceId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор экземпляра БД",
+                        "required": false
+                    },
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "database-instances"
+                ]
+            }
+        },
+        "/v1.0/{accountId}/datastores/versions/{datastore_version_id}/parameters/{parameter_name}": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "parameter_name",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Имя параметра, для которого нужно показать подробности",
+                        "required": false
+                    },
+                    {
+                        "name": "datastore_version_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор версии хранилища данных",
+                        "required": false
+                    },
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "datastores"
+                ]
+            }
+        },
+        "/v1.0/{accountId}/datastores/{datastore_name}/versions": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "datastore_name",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Имя хранилища данных",
+                        "required": false
+                    },
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "datastores"
+                ]
+            }
+        },
+        "/v1.0/{accountId}/datastores/versions/{datastore_version_id}/parameters": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "datastore_version_id",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор версии хранилища данных",
+                        "required": false
+                    },
+                    {
+                        "name": "accountId",
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Идентификатор учетной записи владельца экземпляра БД",
+                        "required": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "datastores"
+                ]
+            }
+        },
+        "/": {
+            "get": {
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "api-versions"
+                ]
+            }
+        },
+        "/v1.0": {
+            "get": {
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "ОК",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": []
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Превышен размер запроса"
+                    },
+                    "405": {
+                        "description": "Метод не поддерживается"
+                    },
+                    "404": {
+                        "description": "Объект не найден"
+                    },
+                    "403": {
+                        "description": "Недостаточно прав"
+                    },
+                    "401": {
+                        "description": "Ошибка аутентификации"
+                    },
+                    "400": {
+                        "description": "Некорректный запрос"
+                    },
+                    "422": {
+                        "description": "Некорректный запрос"
+                    },
+                    "503": {
+                        "description": "Сервис временно недоступен"
+                    },
+                    "500": {
+                        "description": "Внутренняя ошибка сервера"
+                    },
+                    "501": {
+                        "description": "Метод еще не реализован"
+                    }
+                },
+                "tags": [
+                    "api-versions"
+                ]
+            }
+        }
+    }
+  }
